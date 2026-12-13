@@ -1,0 +1,46 @@
+name: Build MSIX Package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
+      - name: Install LLVM/Clang
+        run: choco install llvm -y
+      - name: Add LLVM to PATH
+        run: echo "C:\Program Files\LLVM\bin" >> $env:GITHUB_PATH
+      - name: Build application with Nuitka
+        run: |
+          uv sync --group build --no-dev
+          ./build_nuitka.ps1 -SkipUvSync
+      - name: Configure MSIX identity
+        shell: pwsh
+        run: |
+          $publisherCN = if ($env:MSIX_PUBLISHER_CN) { $env:MSIX_PUBLISHER_CN } else { "CN=" + [guid]::NewGuid().ToString().ToUpper() }
+          $identityName = if ($env:MSIX_IDENTITY_NAME) { $env:MSIX_IDENTITY_NAME } else { "$env:GITHUB_REPOSITORY_OWNER.YAMLStudio" }
+          $publisherName = if ($env:MSIX_PUBLISHER_NAME) { $env:MSIX_PUBLISHER_NAME } else { $env:GITHUB_REPOSITORY_OWNER }
+          ./build_msix.ps1 -Publisher $publisherCN -IdentityName $identityName -PublisherDisplayName $publisherName
+        env:
+          MSIX_PUBLISHER_CN: ${{ vars.MSIX_PUBLISHER_CN }}
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: YAMLStudio-MSIX
+          path: dist/YAMLStudio.msix
+          if-no-files-found: error

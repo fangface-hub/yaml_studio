@@ -1,0 +1,29 @@
+[project]
+name = "yaml-studio"
+version = "0.1.0"
+description = "A desktop editor for JSON, YAML, Docker Compose, Kubernetes, and GitHub Actions."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "tkjsonyaml>=0.3.0",
+]
+
+[project.gui-scripts]
+yaml-studio = "yaml_studio.app:main"
+
+[build-system]
+requires = ["hatchling>=1.33.0"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+build = ["nuitka>=4.4.1"]
+dev = ["pytest>=9.2.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yaml_studio"]
+include = ["src/yaml_studio/schemas/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

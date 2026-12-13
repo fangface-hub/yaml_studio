@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yaml-studio.local/schemas/github-actions.json",
+  "title": "GitHub Actions workflow",
+  "$comment": "Curated starter schema based on https://json.schemastore.org/github-workflow.json",
+  "type": "object",
+  "required": ["on", "jobs"],
+  "properties": {
+    "name": {"type": "string"},
+    "run-name": {"type": "string"},
+    "on": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "array", "items": {"type": "string"}},
+        {"type": "object"}
+      ]
+    },
+    "permissions": {"oneOf": [{"type": "string"}, {"type": "object"}]},
+    "env": {"type": "object"},
+    "defaults": {"type": "object"},
+    "concurrency": {"oneOf": [{"type": "string"}, {"type": "object"}]},
+    "jobs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "needs": {"oneOf": [{"type": "string"}, {"type": "array"}]},
+          "if": {"type": "string"},
+          "runs-on": {"oneOf": [{"type": "string"}, {"type": "array"}]},
+          "uses": {"type": "string"},
+          "with": {"type": "object"},
+          "steps": {"type": "array", "items": {"type": "object"}},
+          "strategy": {"type": "object"},
+          "env": {"type": "object"},
+          "permissions": {"oneOf": [{"type": "string"}, {"type": "object"}]}
+        },
+        "anyOf": [{"required": ["runs-on"]}, {"required": ["uses"]}],
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

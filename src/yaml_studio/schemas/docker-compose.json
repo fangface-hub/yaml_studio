@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yaml-studio.local/schemas/docker-compose.json",
+  "title": "Docker Compose Specification",
+  "$comment": "Curated starter schema based on https://github.com/compose-spec/compose-spec/blob/main/schema/compose-spec.json",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "deprecated": true,
+      "description": "Compose version; obsolete in the current Compose Specification."
+    },
+    "name": {"type": "string"},
+    "services": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "image": {"type": "string"},
+          "build": {"oneOf": [{"type": "string"}, {"type": "object"}]},
+          "command": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "entrypoint": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "environment": {"oneOf": [{"type": "object"}, {"type": "array", "items": {"type": "string"}}]},
+          "ports": {"type": "array"},
+          "volumes": {"type": "array"},
+          "depends_on": {"oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]},
+          "networks": {"oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]}
+        },
+        "additionalProperties": true
+      }
+    },
+    "networks": {"type": "object"},
+    "volumes": {"type": "object"},
+    "configs": {"type": "object"},
+    "secrets": {"type": "object"},
+    "include": {"type": "array"}
+  },
+  "required": ["services"],
+  "additionalProperties": true
+}
