@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$OutputDir = 'dist',
-    [switch]$SkipUvSync
+    [switch]$SkipUvSync,
+    [switch]$AssumeYesForDownloads
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +25,9 @@ try {
     )
     if ($IsWindows) {
         $options += '--windows-console-mode=disable'
+    }
+    if ($AssumeYesForDownloads) {
+        $options += '--assume-yes-for-downloads'
     }
 
     & uv run python -m nuitka @options launcher.py

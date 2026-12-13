@@ -27,7 +27,7 @@ jobs:
       - name: Build application with Nuitka
         run: |
           uv sync --group build --no-dev
-          ./build_nuitka.ps1 -SkipUvSync
+          ./build_nuitka.ps1 -SkipUvSync -AssumeYesForDownloads
       - name: Configure MSIX identity
         shell: pwsh
         run: |
