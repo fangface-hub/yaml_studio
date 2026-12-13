@@ -51,6 +51,7 @@ def test_builtin_schemas_validate_representative_documents():
     ("name", "instance"),
     [
         ("Docker Compose (Compose Specification)", {}),
+        ("Docker Compose (Compose Specification)", {"services": {}}),
         ("Kubernetes 1.34", {"apiVersion": "v1", "kind": "Pod"}),
         ("GitHub Actions workflow", {"jobs": {}}),
     ],
