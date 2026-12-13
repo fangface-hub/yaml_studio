@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-msix:
@@ -20,6 +20,13 @@ jobs:
           cache-dependency-glob: |
             pyproject.toml
             uv.lock
+      - name: Set release tag from project version
+        id: rel
+        shell: pwsh
+        run: |
+          $projectVersion = python -c "import pathlib,tomllib;print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8-sig'))['project']['version'])"
+          echo "tag=v$projectVersion" >> $env:GITHUB_OUTPUT
+          echo "name=YAMLStudio v$projectVersion" >> $env:GITHUB_OUTPUT
       - name: Install LLVM/Clang
         run: choco install llvm -y
       - name: Add LLVM to PATH
@@ -35,12 +42,49 @@ jobs:
           $identityName = if ($env:MSIX_IDENTITY_NAME) { $env:MSIX_IDENTITY_NAME } else { "$env:GITHUB_REPOSITORY_OWNER.YAMLStudio" }
           $publisherName = if ($env:MSIX_PUBLISHER_NAME) { $env:MSIX_PUBLISHER_NAME } else { $env:GITHUB_REPOSITORY_OWNER }
           ./build_msix.ps1 -Publisher $publisherCN -IdentityName $identityName -PublisherDisplayName $publisherName
+          echo "PUBLISHER_CN=$publisherCN" >> $env:GITHUB_ENV
         env:
           MSIX_PUBLISHER_CN: ${{ vars.MSIX_PUBLISHER_CN }}
           MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
           MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+      - name: Create certificate and sign MSIX
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "$env:PUBLISHER_CN" -KeyUsage DigitalSignature -FriendlyName "YAMLStudio Certificate" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $pfxPath = Join-Path $env:RUNNER_TEMP "YAMLStudio.pfx"
+          $passwordText = -join ((65..90) + (97..122) + (48..57) | Get-Random -Count 32 | ForEach-Object { [char]$_ })
+          $password = ConvertTo-SecureString -String $passwordText -Force -AsPlainText
+          try {
+            Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $password | Out-Null
+            Export-Certificate -Cert $cert -FilePath dist/YAMLStudio.cer | Out-Null
+
+            $kits = "C:\Program Files (x86)\Windows Kits\10\bin"
+            $versions = Get-ChildItem $kits -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } | Sort-Object { [version]$_.Name } -Descending
+            if (-not $versions) { throw "Windows SDK was not found under $kits" }
+            $signtool = Join-Path $versions[0].FullName "x64\signtool.exe"
+            if (-not (Test-Path -LiteralPath $signtool)) { throw "signtool.exe was not found: $signtool" }
+
+            & $signtool sign /fd SHA256 /a /f $pfxPath /p $passwordText dist/YAMLStudio.msix
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed with exit code $LASTEXITCODE" }
+          }
+          finally {
+            Remove-Item -LiteralPath $pfxPath -Force -ErrorAction SilentlyContinue
+          }
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: YAMLStudio-MSIX
-          path: dist/YAMLStudio.msix
+          path: |
+            dist/YAMLStudio.msix
+            dist/YAMLStudio.cer
           if-no-files-found: error
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: ${{ steps.rel.outputs.name }}
+          draft: false
+          prerelease: true
+          overwrite_files: true
+          files: |
+            dist/YAMLStudio.msix
+            dist/YAMLStudio.cer
