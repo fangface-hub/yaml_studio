@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [[package]]
@@ -260,7 +260,7 @@ wheels = [
 
 [[package]]
 name = "tkjsonyaml"
-version = "0.6.0"
+version = "0.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jsonyamlcore" },
@@ -268,9 +268,9 @@ dependencies = [
     { name = "tkinterex" },
     { name = "treeviewex" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/83/74/d17a42ed49831b58521039890835310469b7cf5fd4b5ea9bcc73510bdfcd/tkjsonyaml-0.6.0.tar.gz", hash = "sha256:12f6b59af14469f48873ccd8c5e0ba0bdbe765b85bb619c1e2912e74f3e64f9f", size = 131867, upload-time = "2026-12-13T11:23:26.45Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f0/22/89a8dc6e75f7794d97f196546bc773e958c713e882796c3c2d182147561b/tkjsonyaml-0.7.0.tar.gz", hash = "sha256:4a33282b984284b7c38e555a93f760e53c845407716e46d9c6a696eae0aeeee0", size = 132541, upload-time = "2026-12-14T14:26:57.985Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/34/6f/a87706f2e2cddc50d4721ec30d94fd586cb90a1a0cd9acc740fb5160f5a3/tkjsonyaml-0.6.0-py3-none-any.whl", hash = "sha256:cb6ee38321a8b06b0fa57c80615321efe32536f6b8cd0d6c5202f88400c184ba", size = 19736, upload-time = "2026-12-13T11:23:25.322Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/1a/8150d702890ba32924c58796e24843f124dc2ad817006cdbea2b75a4e31e/tkjsonyaml-0.7.0-py3-none-any.whl", hash = "sha256:006711513ec478ebebb40e5c30f9bc6da1de9f5b43128f8d8de1a4861b7c6a58", size = 20432, upload-time = "2026-12-14T14:26:56.993Z" },
 ]
 
 [[package]]
@@ -293,7 +293,7 @@ wheels = [
 
 [[package]]
 name = "yaml-studio"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
@@ -317,7 +317,7 @@ requires-dist = [
     { name = "jsonyamlcore", specifier = ">=0.1.1" },
     { name = "referencing", specifier = ">=0.37.0" },
     { name = "ruamel-yaml", specifier = ">=0.19.1" },
-    { name = "tkjsonyaml", specifier = ">=0.6.0" },
+    { name = "tkjsonyaml", specifier = ">=0.7.0" },
 ]
 
 [package.metadata.requires-dev]

@@ -2,39 +2,43 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://yaml-studio.local/schemas/github-actions.json",
   "title": "GitHub Actions workflow",
+  "description": "GitHub Actions workflow file (.github/workflows/*.yml).",
   "$comment": "Curated starter schema based on https://json.schemastore.org/github-workflow.json",
   "type": "object",
   "required": ["on", "jobs"],
   "properties": {
-    "name": {"type": "string"},
-    "run-name": {"type": "string"},
+    "name": {"type": "string", "description": "Workflow name shown in the Actions tab."},
+    "run-name": {"type": "string", "description": "Name for each workflow run; may use expressions such as ${{ github.actor }}."},
     "on": {
+      "description": "Events that trigger the workflow: an event name, a list of events, or a map with event filters.",
       "oneOf": [
         {"type": "string"},
         {"type": "array", "items": {"type": "string"}},
         {"type": "object"}
       ]
     },
-    "permissions": {"oneOf": [{"type": "string"}, {"type": "object"}]},
-    "env": {"type": "object"},
-    "defaults": {"type": "object"},
-    "concurrency": {"oneOf": [{"type": "string"}, {"type": "object"}]},
+    "permissions": {"description": "Default GITHUB_TOKEN permissions: read-all, write-all, or a map of scope to access level.", "oneOf": [{"type": "string"}, {"type": "object"}]},
+    "env": {"type": "object", "description": "Environment variables available to all jobs and steps."},
+    "defaults": {"type": "object", "description": "Default settings for all jobs, e.g. run.shell and run.working-directory."},
+    "concurrency": {"description": "Concurrency group (string or map with group / cancel-in-progress) limiting parallel runs.", "oneOf": [{"type": "string"}, {"type": "object"}]},
     "jobs": {
       "type": "object",
+      "description": "Jobs to run, keyed by job ID. Jobs run in parallel unless 'needs' is set.",
       "minProperties": 1,
       "additionalProperties": {
         "type": "object",
+        "description": "A single job definition.",
         "properties": {
-          "name": {"type": "string"},
-          "needs": {"oneOf": [{"type": "string"}, {"type": "array"}]},
-          "if": {"type": "string"},
-          "runs-on": {"oneOf": [{"type": "string"}, {"type": "array"}]},
-          "uses": {"type": "string"},
-          "with": {"type": "object"},
-          "steps": {"type": "array", "items": {"type": "object"}},
-          "strategy": {"type": "object"},
-          "env": {"type": "object"},
-          "permissions": {"oneOf": [{"type": "string"}, {"type": "object"}]}
+          "name": {"type": "string", "description": "Job name shown in the UI."},
+          "needs": {"description": "Job ID(s) that must complete successfully before this job runs.", "oneOf": [{"type": "string"}, {"type": "array"}]},
+          "if": {"type": "string", "description": "Condition expression; the job runs only when it evaluates to true."},
+          "runs-on": {"description": "Runner label(s) to run the job on, e.g. ubuntu-latest.", "oneOf": [{"type": "string"}, {"type": "array"}]},
+          "uses": {"type": "string", "description": "Reusable workflow to call, e.g. owner/repo/.github/workflows/file.yml@ref."},
+          "with": {"type": "object", "description": "Inputs passed to the reusable workflow."},
+          "steps": {"type": "array", "description": "Sequence of steps (uses / run) executed in this job.", "items": {"type": "object", "description": "A step: use 'uses' for an action or 'run' for a shell command."}},
+          "strategy": {"type": "object", "description": "Matrix strategy, fail-fast and max-parallel settings."},
+          "env": {"type": "object", "description": "Environment variables available to all steps in this job."},
+          "permissions": {"description": "GITHUB_TOKEN permissions for this job.", "oneOf": [{"type": "string"}, {"type": "object"}]}
         },
         "anyOf": [{"required": ["runs-on"]}, {"required": ["uses"]}],
         "additionalProperties": true
