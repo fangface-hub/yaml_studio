@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://yaml-studio.local/schemas/docker-compose.json",
   "title": "Docker Compose Specification",
+  "description": "Docker Compose file defining a multi-container application.",
   "$comment": "Curated starter schema based on https://github.com/compose-spec/compose-spec/blob/main/schema/compose-spec.json",
   "type": "object",
   "properties": {
@@ -10,31 +11,34 @@
       "deprecated": true,
       "description": "Compose version; obsolete in the current Compose Specification."
     },
-    "name": {"type": "string"},
+    "name": {"type": "string", "description": "Project name used as a prefix for containers, networks and volumes."},
     "services": {
       "type": "object",
+      "title": "Services",
+      "description": "Containers that make up the application, keyed by service name.",
       "minProperties": 1,
       "additionalProperties": {
         "type": "object",
+        "description": "A single service (container) definition.",
         "properties": {
-          "image": {"type": "string"},
-          "build": {"oneOf": [{"type": "string"}, {"type": "object"}]},
-          "command": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
-          "entrypoint": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
-          "environment": {"oneOf": [{"type": "object"}, {"type": "array", "items": {"type": "string"}}]},
-          "ports": {"type": "array"},
-          "volumes": {"type": "array"},
-          "depends_on": {"oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]},
-          "networks": {"oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]}
+          "image": {"type": "string", "description": "Image to start the container from, e.g. nginx:latest."},
+          "build": {"description": "Build configuration: a context path or a build object (context, dockerfile, args...).", "oneOf": [{"type": "string"}, {"type": "object"}]},
+          "command": {"description": "Overrides the image's default command (string or list of arguments).", "oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "entrypoint": {"description": "Overrides the image's default entrypoint (string or list of arguments).", "oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "environment": {"description": "Environment variables, as a map or a list of KEY=VALUE strings.", "oneOf": [{"type": "object"}, {"type": "array", "items": {"type": "string"}}]},
+          "ports": {"type": "array", "description": "Published ports, e.g. \"8080:80\" (HOST:CONTAINER)."},
+          "volumes": {"type": "array", "description": "Volume mounts, e.g. \"./data:/var/lib/data\" or named volumes."},
+          "depends_on": {"description": "Services that must start before this one (list or map with conditions).", "oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]},
+          "networks": {"description": "Networks the service attaches to (list or map with options).", "oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]}
         },
         "additionalProperties": true
       }
     },
-    "networks": {"type": "object"},
-    "volumes": {"type": "object"},
-    "configs": {"type": "object"},
-    "secrets": {"type": "object"},
-    "include": {"type": "array"}
+    "networks": {"type": "object", "description": "Top-level network definitions, keyed by network name."},
+    "volumes": {"type": "object", "description": "Top-level named volume definitions, keyed by volume name."},
+    "configs": {"type": "object", "description": "Top-level config definitions that services can mount."},
+    "secrets": {"type": "object", "description": "Top-level secret definitions that services can access."},
+    "include": {"type": "array", "description": "Other Compose files to include in this application."}
   },
   "required": ["services"],
   "additionalProperties": true

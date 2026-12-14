@@ -2,28 +2,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://yaml-studio.local/schemas/kubernetes-1.32.json",
   "title": "Kubernetes 1.32 resource",
+  "description": "Common envelope shared by Kubernetes API resources.",
   "$comment": "Common resource envelope; upstream versioned schemas: https://github.com/yannh/kubernetes-json-schema",
   "type": "object",
   "required": ["apiVersion", "kind", "metadata"],
   "properties": {
-    "apiVersion": {"type": "string", "minLength": 1},
-    "kind": {"type": "string", "minLength": 1},
+    "apiVersion": {"type": "string", "minLength": 1, "description": "API group and version of the resource, e.g. v1 or apps/v1."},
+    "kind": {"type": "string", "minLength": 1, "description": "Resource type, e.g. Pod, Deployment, Service, ConfigMap."},
     "metadata": {
       "type": "object",
+      "description": "Standard object metadata: identity, labels and annotations.",
       "anyOf": [{"required": ["name"]}, {"required": ["generateName"]}],
       "properties": {
-        "name": {"type": "string"},
-        "generateName": {"type": "string"},
-        "namespace": {"type": "string"},
-        "labels": {"type": "object"},
-        "annotations": {"type": "object"}
+        "name": {"type": "string", "description": "Name of the object, unique within its namespace."},
+        "generateName": {"type": "string", "description": "Prefix used by the server to generate a unique name when name is omitted."},
+        "namespace": {"type": "string", "description": "Namespace the object belongs to (default: default)."},
+        "labels": {"type": "object", "description": "Key/value pairs used to organize and select objects."},
+        "annotations": {"type": "object", "description": "Non-identifying key/value metadata for tools and libraries."}
       },
       "additionalProperties": true
     },
-    "spec": {"type": "object"},
-    "data": {"type": "object"},
-    "stringData": {"type": "object"},
-    "status": {"type": "object"}
+    "spec": {"type": "object", "description": "Desired state of the resource; fields depend on kind."},
+    "data": {"type": "object", "description": "UTF-8 key/value data (ConfigMap) or base64-encoded values (Secret)."},
+    "stringData": {"type": "object", "description": "Write-only plain-text Secret values; merged into data by the server."},
+    "status": {"type": "object", "description": "Observed state, populated by the system; normally not set by users."}
   },
   "additionalProperties": true
 }

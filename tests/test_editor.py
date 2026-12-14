@@ -176,7 +176,7 @@ def test_builtin_schema_can_be_saved_as_editable_copy(studio, tmp_path):
     with patch("yaml_studio.app.filedialog.asksaveasfilename", return_value=str(path)):
         assert studio.save_schema_as()
     assert not studio.editor.schema_readonly
-    studio.editor._add_value((), "description", "A custom copy", schema_mode=True)
+    studio.editor._add_value((), "default", "A custom copy", schema_mode=True)
     assert SCHEMAS[0].load() == original
     assert studio.editor.schema != original
     assert studio._schema_is_dirty()
